@@ -112,6 +112,9 @@ header .wrap {
 }
 header strong { font-size: 1.35rem; color: var(--primary); display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: -0.5px; transition: color 0.3s; }
 header strong::before { content: "🏔️"; font-size: 1.5rem; }
+.brand { text-decoration: none; color: inherit; border-radius: 8px; }
+.brand:hover strong { color: var(--primary-hover); }
+.brand:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
 
 main { padding: 32px 0 60px; flex: 1; }
 
@@ -448,7 +451,7 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
 <div class="app-background" aria-hidden="true"></div>
 
 <header><div class="wrap">
-  <strong>Sorteo de Senderos</strong>
+  <a id="home" class="brand" href="./" title="Empezar un sorteo nuevo"><strong>Sorteo de Senderos</strong></a>
   <nav class="actions operator-only" aria-label="Herramientas">
     <button id="open-history">Sorteos anteriores</button>
     <button id="help">Ayuda</button>
@@ -628,6 +631,16 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
   <div class="actions">
     <form method="dialog"><button>Volver</button></form>
     <button id="start" class="primary" style="padding: 12px 28px; font-size: 1.05rem; margin-left: auto;">Realizar sorteo</button>
+  </div>
+</dialog>
+
+<dialog id="reset-dialog" aria-labelledby="reset-title">
+  <h2 id="reset-title">¿Empezar un sorteo nuevo?</h2>
+  <p>Se borrarán los datos que has escrito en este sorteo, que todavía no se ha realizado.</p>
+  <p class="notice">Los sorteos ya realizados y sus actas no se borran: siguen en «Sorteos anteriores».</p>
+  <div class="actions">
+    <form method="dialog"><button>Seguir con este sorteo</button></form>
+    <button id="reset-confirm" class="primary" style="margin-left: auto;">Empezar de nuevo</button>
   </div>
 </dialog>
 
@@ -1130,7 +1143,7 @@ function back() {
 }
 
 window.addEventListener("popstate", event => {
-  for (const id of ["confirm-dialog", "media-dialog", "help-dialog", "sim-dialog"]) {
+  for (const id of ["confirm-dialog", "media-dialog", "help-dialog", "sim-dialog", "reset-dialog"]) {
     if ($(id).open) $(id).close();
   }
   closePresentation();
@@ -2442,6 +2455,38 @@ $("fresh").onclick = () => {
   saveDraft();
   go("setup");
 };
+
+// Título y montaña de la cabecera: vuelve al inicio con un sorteo vacío.
+// Solo pide confirmación si hay datos escritos de un sorteo aún no realizado.
+function startOver() {
+  for (const id of ["confirm-dialog", "media-dialog", "help-dialog", "sim-dialog", "reset-dialog"]) {
+    if ($(id).open) $(id).close();
+  }
+  closePresentation();
+  draft = blank();
+  saveDraft();
+  $("lookup").value = "";
+  go("setup", undefined, false, true);
+  $("status").textContent = "Sorteo nuevo. Los sorteos anteriores se conservan.";
+}
+function hasUnsavedInput() {
+  if (route.page === "setup") {
+    return ["name", "route-date", "capacity", "count"].some(id => $(id).value.trim() !== "")
+      || draft.sanctioned.length > 0 || draft.pairs.length > 0;
+  }
+  if (route.page === "types") {
+    const d = draft;
+    return !!(d.name || d.routeDate || d.capacity || d.count || d.sanctioned.length || d.pairs.length);
+  }
+  return false;
+}
+$("home").onclick = event => {
+  event.preventDefault();
+  if (spectator) return;
+  if (hasUnsavedInput()) $("reset-dialog").showModal();
+  else startOver();
+};
+$("reset-confirm").onclick = startOver;
 $("spectator").onclick = () => {
   spectator = !spectator;
   updateControls();
