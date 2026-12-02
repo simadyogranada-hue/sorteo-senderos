@@ -483,7 +483,7 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
   <section id="types" class="panel" hidden>
     <h1 tabindex="-1">Marca las sancionadas</h1>
     <p id="drawn-note" class="notice"></p>
-    <p class="muted">Las inscripciones sancionadas (por no acudir a senderos anteriores) no pueden obtener plaza directamente: se sortean aparte y van al final de la lista de suplentes. Escribe sus números separados por comas o pulsa cada número en la cuadrícula. Si no hay ninguna, déjalo vacío.</p>
+    <p class="muted">Las inscripciones sancionadas (por no acudir a senderos anteriores) no entran en el sorteo de plazas: van al final de la lista de suplentes, de menor a mayor número. Escribe sus números separados por comas o pulsa cada número en la cuadrícula. Si no hay ninguna, déjalo vacío.</p>
     <label class="edit-only">Inscripciones sancionadas
       <textarea id="sanc-list" rows="2" spellcheck="false" placeholder="Ej.: 8, 41, 57"></textarea></label>
     <p id="bulk-note" class="notice"></p>
@@ -635,19 +635,19 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
   <h2 id="help-title">Ayuda</h2>
   <ol style="padding-left: 20px;">
     <li><strong>Datos:</strong> nombre de la actividad, fecha, plazas y número de inscripciones (se numeran del 1 en adelante).</li>
-    <li><strong>Sancionadas:</strong> escribe o pulsa los números de las inscripciones sancionadas. No pueden obtener plaza directamente: van al final de la lista de suplentes.</li>
+    <li><strong>Sancionadas:</strong> escribe o pulsa los números de las inscripciones sancionadas. No entran en el sorteo de plazas: van al final de la lista de suplentes.</li>
     <li><strong>Sortear:</strong> revisa el resumen y pulsa «Realizar sorteo».</li>
     <li><strong>Imprimir:</strong> se descarga el acta en PDF. Imprímela y colócala en el tablón.</li>
   </ol>
   <p><strong>¿Cómo se comprueba?</strong> El acta lleva un código QR. Cualquiera puede escanearlo con la cámara del móvil: la web repite el sorteo con los mismos datos, dice si el resultado coincide con el acta («✓ Verificado») y permite buscar un número de inscripción.</p>
-  <p><strong>Lista de suplentes.</strong> Todas las inscripciones no elegidas quedan como suplentes, en el orden en que salen (1º, 2º…). Las sancionadas también se sortean entre ellas y van al final de la lista. Si alguien renuncia, la plaza pasa a la primera suplente.</p>
+  <p><strong>Lista de suplentes.</strong> No se sortea. Todas las inscripciones no elegidas quedan como suplentes ordenadas de menor a mayor número (orden de llegada). Detrás van las sancionadas, también de menor a mayor. Si alguien renuncia, la plaza pasa a la primera suplente.</p>
   <p><strong>Si hay que repetir un sorteo</strong> (por ejemplo, por un error al marcar las sancionadas), la aplicación pide el motivo y lo escribe en la nueva acta, que indica que es una repetición.</p>
   <p><strong>Privacidad.</strong> La aplicación solo trabaja con números de inscripción. No pide ni guarda nombres, DNI, teléfonos ni ningún otro dato personal, y no envía nada a ningún servidor. El historial de sorteos se guarda solo en este navegador. No escribas datos personales en el nombre de la actividad: aparece en el acta y en el QR.</p>
   <details>
     <summary>Información técnica</summary>
-    <p><strong>Método.</strong> Cada persona tiene una papeleta y se van sacando al azar. Cuando sale una persona de una pareja, entra la pareja completa si quedan 2 plazas; si solo queda 1, la pareja pasa a suplentes. Las que no obtienen plaza quedan como suplentes en el orden en que salen. Después se sortean, con el mismo método, las sancionadas, que se añaden al final de la lista de suplentes. Como una pareja tiene dos papeletas, cada una pesa algo menos (ajuste α = 0,95), de modo que una pareja tiene la misma probabilidad de conseguir plaza que una inscripción individual (comprobado por simulación, ±2 %).</p>
+    <p><strong>Método.</strong> Cada persona tiene una papeleta y se van sacando al azar. Cuando sale una persona de una pareja, entra la pareja completa si quedan 2 plazas; si solo queda 1, la pareja pasa a suplentes. Solo se sortea quién obtiene plaza: las demás quedan como suplentes de menor a mayor número (orden de llegada) y, detrás, las sancionadas, también de menor a mayor. Como una pareja tiene dos papeletas, cada una pesa algo menos (ajuste α = 0,95), de modo que una pareja tiene la misma probabilidad de conseguir plaza que una inscripción individual (comprobado por simulación, ±2 %).</p>
     <p><strong>Verificación.</strong> Cada sorteo usa una semilla aleatoria (o una pública). El resultado se calcula a partir de la semilla y de los datos, y se guardan las huellas SHA-256. El QR contiene los datos y la semilla; la web repite el cálculo y compara la huella con el código impreso. Para evitar que nadie elija la semilla a conveniencia, se puede anunciar antes una semilla pública (en «Opciones avanzadas» al confirmar).</p>
-    <p><strong>Algoritmo.</strong> Los números aleatorios salen de SHA-256(semilla + "|" + n), con n = 0, 1, 2…; cada huella de 32 bytes da 4 valores (por cada 8 bytes: 32 bits altos × 2²¹ + 21 bits siguientes, dividido entre 2⁵³). Las papeletas se ordenan por número de inscripción (las dos de una pareja, seguidas), con peso 1 para individuales y 1/2^α para parejas, y en cada extracción se elige una papeleta por su peso con el siguiente valor. Primero se extraen todas las papeletas de las no sancionadas y, con los valores siguientes, las de las sancionadas.</p>
+    <p><strong>Algoritmo.</strong> Los números aleatorios salen de SHA-256(semilla + "|" + n), con n = 0, 1, 2…; cada huella de 32 bytes da 4 valores (por cada 8 bytes: 32 bits altos × 2²¹ + 21 bits siguientes, dividido entre 2⁵³). Las papeletas se ordenan por número de inscripción (las dos de una pareja, seguidas), con peso 1 para individuales y 1/2^α para parejas, y en cada extracción se elige una papeleta por su peso con el siguiente valor.</p>
     <p><strong>Copias.</strong> En «Sorteos anteriores» puedes descargar una copia de seguridad del historial (JSON) para llevarla a otro equipo.</p>
   </details>
   <div class="actions">
@@ -703,7 +703,9 @@ const draftKey = "sorteo-v4:draft";
 const themeKey = "sorteo-v4:theme";
 const ALG = "sha256-ctr-v2";
 const ALG_V1 = "sha256-ctr-v1";
-// v1: las sancionadas no participan. v2 (actual): se sortea también su orden y van al final de los suplentes.
+// v1: las sancionadas no participan y los suplentes quedan en el orden del sorteo.
+// v2 (actual): solo se sortea quién obtiene plaza; los suplentes van por número de
+// inscripción (orden de llegada) y las sancionadas, también por número, al final.
 const ALGS = [ALG_V1, ALG];
 const records = new Map();
 const pending = new Set();
@@ -850,22 +852,7 @@ function drawCore(inputs, next, withSanctioned = false) {
     else skipped.push(t.id);
   }
   if (!withSanctioned) return {order, skipped};
-  // Segunda fase: las sancionadas se sortean entre ellas, con los mismos pesos,
-  // y quedan al final de la lista de suplentes.
-  const late = tokensFor(inputs, "sanctioned");
-  const sanctionedOrder = [];
-  while (late.length) {
-    let total = 0;
-    for (const t of late) total += t.w;
-    let rnd = next() * total;
-    let k = 0;
-    while (k < late.length - 1 && rnd >= late[k].w) { rnd -= late[k].w; k++; }
-    const t = late.splice(k, 1)[0];
-    if (seen.has(t.id)) continue;
-    seen.add(t.id);
-    sanctionedOrder.push(t.id);
-  }
-  return {order, skipped, sanctionedOrder};
+  return {order, skipped:sortNum(skipped), sanctionedOrder:sortNum(inputs.sanctioned)};
 }
 
 const canonicalInputs = (r, alg) => JSON.stringify({
@@ -877,7 +864,7 @@ const canonicalResult = (inputHash, seed, order, skipped, sanctionedOrder) =>
 
 async function computeDraw(inputs, seed, alg = ALG) {
   const v2 = alg === ALG;
-  const n = tokensFor(inputs).length + (v2 ? tokensFor(inputs, "sanctioned").length : 0);
+  const n = tokensFor(inputs).length;
   const stream = await randomStream(seed, Math.max(1, n));
   let i = 0;
   const {order, skipped, sanctionedOrder} = drawCore(inputs, () => stream[i++], v2);
@@ -1911,8 +1898,9 @@ async function actaPdf(record) {
   };
   grid("INSCRIPCIONES ADMITIDAS (" + list.length + "), ORDENADAS POR NÚMERO", [...list].sort((a, b) => a.id - b.id), false);
   grid("LISTA DE SUPLENTES, POR ORDEN DE LLAMADA (" + wait.length + ")", wait, true);
-  if (wait.length) line("Si una inscripción admitida renuncia, la plaza pasa a la primera de la lista de suplentes que quepa (una pareja necesita 2 plazas libres)." +
-    (record.sanctionedOrder && sanc.length ? " Las inscripciones sancionadas (en rojo) van al final de la lista, en el orden que ha salido en el sorteo." : ""), 9, "normal", grey);
+  if (wait.length) line((record.sanctionedOrder ? "Los suplentes no se sortean: van de menor a mayor número de inscripción (orden de llegada). " : "") +
+    "Si una inscripción admitida renuncia, la plaza pasa a la primera de la lista de suplentes que quepa (una pareja necesita 2 plazas libres)." +
+    (record.sanctionedOrder && sanc.length ? " Las inscripciones sancionadas (en rojo) van al final." : ""), 9, "normal", grey);
   if (sanc.length && !record.sanctionedOrder) {
     section("SANCIONADAS (NO PARTICIPAN)");
     y += 1.5;
