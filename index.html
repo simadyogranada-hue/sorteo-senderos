@@ -483,7 +483,7 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
   <section id="types" class="panel" hidden>
     <h1 tabindex="-1">Marca las sancionadas</h1>
     <p id="drawn-note" class="notice"></p>
-    <p class="muted">Las inscripciones sancionadas (por no acudir a senderos anteriores) no entran en el sorteo. Escribe sus números separados por comas o pulsa cada número en la cuadrícula. Si no hay ninguna, déjalo vacío.</p>
+    <p class="muted">Las inscripciones sancionadas (por no acudir a senderos anteriores) no pueden obtener plaza directamente: se sortean aparte y van al final de la lista de suplentes. Escribe sus números separados por comas o pulsa cada número en la cuadrícula. Si no hay ninguna, déjalo vacío.</p>
     <label class="edit-only">Inscripciones sancionadas
       <textarea id="sanc-list" rows="2" spellcheck="false" placeholder="Ej.: 8, 41, 57"></textarea></label>
     <p id="bulk-note" class="notice"></p>
@@ -549,7 +549,7 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
       <h2>Inscripciones admitidas</h2>
       <ol id="winners" class="lead-list"></ol>
       <div id="waitlist-box" hidden>
-        <h2 style="margin-top: 28px;">Lista de espera (suplentes, por orden)</h2>
+        <h2 style="margin-top: 28px;">Lista de suplentes (por orden de llamada)</h2>
         <p class="muted" style="font-size: 0.9rem;">Si una inscripción admitida renuncia, la plaza pasa a la primera de esta lista que quepa (una pareja necesita 2 plazas libres).</p>
         <ol id="waitlist" style="padding-left: 24px; margin-top: 12px;"></ol>
       </div>
@@ -635,19 +635,19 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
   <h2 id="help-title">Ayuda</h2>
   <ol style="padding-left: 20px;">
     <li><strong>Datos:</strong> nombre de la actividad, fecha, plazas y número de inscripciones (se numeran del 1 en adelante).</li>
-    <li><strong>Sancionadas:</strong> escribe o pulsa los números de las inscripciones sancionadas. No participan.</li>
+    <li><strong>Sancionadas:</strong> escribe o pulsa los números de las inscripciones sancionadas. No pueden obtener plaza directamente: van al final de la lista de suplentes.</li>
     <li><strong>Sortear:</strong> revisa el resumen y pulsa «Realizar sorteo».</li>
     <li><strong>Imprimir:</strong> se descarga el acta en PDF. Imprímela y colócala en el tablón.</li>
   </ol>
   <p><strong>¿Cómo se comprueba?</strong> El acta lleva un código QR. Cualquiera puede escanearlo con la cámara del móvil: la web repite el sorteo con los mismos datos, dice si el resultado coincide con el acta («✓ Verificado») y permite buscar un número de inscripción.</p>
-  <p><strong>Lista de espera.</strong> Las inscripciones que no entran quedan en orden (1º, 2º…). Si alguien renuncia, la plaza pasa a la primera de la lista.</p>
+  <p><strong>Lista de suplentes.</strong> Todas las inscripciones no elegidas quedan como suplentes, en el orden en que salen (1º, 2º…). Las sancionadas también se sortean entre ellas y van al final de la lista. Si alguien renuncia, la plaza pasa a la primera suplente.</p>
   <p><strong>Si hay que repetir un sorteo</strong> (por ejemplo, por un error al marcar las sancionadas), la aplicación pide el motivo y lo escribe en la nueva acta, que indica que es una repetición.</p>
   <p><strong>Privacidad.</strong> La aplicación solo trabaja con números de inscripción. No pide ni guarda nombres, DNI, teléfonos ni ningún otro dato personal, y no envía nada a ningún servidor. El historial de sorteos se guarda solo en este navegador. No escribas datos personales en el nombre de la actividad: aparece en el acta y en el QR.</p>
   <details>
     <summary>Información técnica</summary>
-    <p><strong>Método.</strong> Cada persona tiene una papeleta y se van sacando al azar. Cuando sale una persona de una pareja, entra la pareja completa si quedan 2 plazas; si solo queda 1, la pareja pasa a la lista de espera. Como una pareja tiene dos papeletas, cada una pesa algo menos (ajuste α = 0,95), de modo que una pareja tiene la misma probabilidad de conseguir plaza que una inscripción individual (comprobado por simulación, ±2 %).</p>
+    <p><strong>Método.</strong> Cada persona tiene una papeleta y se van sacando al azar. Cuando sale una persona de una pareja, entra la pareja completa si quedan 2 plazas; si solo queda 1, la pareja pasa a suplentes. Las que no obtienen plaza quedan como suplentes en el orden en que salen. Después se sortean, con el mismo método, las sancionadas, que se añaden al final de la lista de suplentes. Como una pareja tiene dos papeletas, cada una pesa algo menos (ajuste α = 0,95), de modo que una pareja tiene la misma probabilidad de conseguir plaza que una inscripción individual (comprobado por simulación, ±2 %).</p>
     <p><strong>Verificación.</strong> Cada sorteo usa una semilla aleatoria (o una pública). El resultado se calcula a partir de la semilla y de los datos, y se guardan las huellas SHA-256. El QR contiene los datos y la semilla; la web repite el cálculo y compara la huella con el código impreso. Para evitar que nadie elija la semilla a conveniencia, se puede anunciar antes una semilla pública (en «Opciones avanzadas» al confirmar).</p>
-    <p><strong>Algoritmo.</strong> Los números aleatorios salen de SHA-256(semilla + "|" + n), con n = 0, 1, 2…; cada huella de 32 bytes da 4 valores (por cada 8 bytes: 32 bits altos × 2²¹ + 21 bits siguientes, dividido entre 2⁵³). Las papeletas se ordenan por número de inscripción (las dos de una pareja, seguidas), con peso 1 para individuales y 1/2^α para parejas, y en cada extracción se elige una papeleta por su peso con el siguiente valor.</p>
+    <p><strong>Algoritmo.</strong> Los números aleatorios salen de SHA-256(semilla + "|" + n), con n = 0, 1, 2…; cada huella de 32 bytes da 4 valores (por cada 8 bytes: 32 bits altos × 2²¹ + 21 bits siguientes, dividido entre 2⁵³). Las papeletas se ordenan por número de inscripción (las dos de una pareja, seguidas), con peso 1 para individuales y 1/2^α para parejas, y en cada extracción se elige una papeleta por su peso con el siguiente valor. Primero se extraen todas las papeletas de las no sancionadas y, con los valores siguientes, las de las sancionadas.</p>
     <p><strong>Copias.</strong> En «Sorteos anteriores» puedes descargar una copia de seguridad del historial (JSON) para llevarla a otro equipo.</p>
   </details>
   <div class="actions">
@@ -701,7 +701,10 @@ const $ = id => document.getElementById(id);
 const prefix = "sorteo-v4:record:";
 const draftKey = "sorteo-v4:draft";
 const themeKey = "sorteo-v4:theme";
-const ALG = "sha256-ctr-v1";
+const ALG = "sha256-ctr-v2";
+const ALG_V1 = "sha256-ctr-v1";
+// v1: las sancionadas no participan. v2 (actual): se sortea también su orden y van al final de los suplentes.
+const ALGS = [ALG_V1, ALG];
 const records = new Map();
 const pending = new Set();
 const verifications = new Map();
@@ -812,12 +815,12 @@ function obtenerAlpha(eligiblePairs) {
   return eligiblePairs === 0 ? 0 : 0.95;
 }
 
-function tokensFor({count, pairs, sanctioned, alpha}) {
+function tokensFor({count, pairs, sanctioned, alpha}, group = "eligible") {
   const pairSet = new Set(pairs);
   const sanc = new Set(sanctioned);
   const tokens = [];
   for (let i = 1; i <= count; i++) {
-    if (sanc.has(i)) continue;
+    if (sanc.has(i) !== (group === "sanctioned")) continue;
     const size = pairSet.has(i) ? 2 : 1;
     const w = 1 / Math.pow(size, alpha);
     tokens.push({id:i, size, w});
@@ -828,7 +831,7 @@ function tokensFor({count, pairs, sanctioned, alpha}) {
 
 // Extracción ponderada: idéntica a la versión anterior, pero con números
 // que salen de la semilla para que el resultado sea reproducible.
-function drawCore(inputs, next) {
+function drawCore(inputs, next, withSanctioned = false) {
   const pool = tokensFor(inputs);
   let free = inputs.capacity;
   const seen = new Set();
@@ -846,35 +849,53 @@ function drawCore(inputs, next) {
     if (free >= t.size) { free -= t.size; order.push({id:t.id, size:t.size}); }
     else skipped.push(t.id);
   }
-  return {order, skipped};
+  if (!withSanctioned) return {order, skipped};
+  // Segunda fase: las sancionadas se sortean entre ellas, con los mismos pesos,
+  // y quedan al final de la lista de suplentes.
+  const late = tokensFor(inputs, "sanctioned");
+  const sanctionedOrder = [];
+  while (late.length) {
+    let total = 0;
+    for (const t of late) total += t.w;
+    let rnd = next() * total;
+    let k = 0;
+    while (k < late.length - 1 && rnd >= late[k].w) { rnd -= late[k].w; k++; }
+    const t = late.splice(k, 1)[0];
+    if (seen.has(t.id)) continue;
+    seen.add(t.id);
+    sanctionedOrder.push(t.id);
+  }
+  return {order, skipped, sanctionedOrder};
 }
 
-const canonicalInputs = r => JSON.stringify({
-  alg:ALG, alpha:r.alpha, capacity:r.capacity, count:r.count,
+const canonicalInputs = (r, alg) => JSON.stringify({
+  alg, alpha:r.alpha, capacity:r.capacity, count:r.count,
   pairs:sortNum(r.pairs), sanctioned:sortNum(r.sanctioned)
 });
-const canonicalResult = (inputHash, seed, order, skipped) =>
-  JSON.stringify({inputHash, seed, order:order.map(i => [i.id, i.size]), skipped});
+const canonicalResult = (inputHash, seed, order, skipped, sanctionedOrder) =>
+  JSON.stringify({inputHash, seed, order:order.map(i => [i.id, i.size]), skipped, ...(sanctionedOrder ? {sanctionedOrder} : {})});
 
-async function computeDraw(inputs, seed) {
-  const n = tokensFor(inputs).length;
+async function computeDraw(inputs, seed, alg = ALG) {
+  const v2 = alg === ALG;
+  const n = tokensFor(inputs).length + (v2 ? tokensFor(inputs, "sanctioned").length : 0);
   const stream = await randomStream(seed, Math.max(1, n));
   let i = 0;
-  const {order, skipped} = drawCore(inputs, () => stream[i++]);
-  const inputHash = await sha256hex(canonicalInputs(inputs));
-  const resultHash = await sha256hex(canonicalResult(inputHash, seed, order, skipped));
-  return {order, skipped, inputHash, resultHash};
+  const {order, skipped, sanctionedOrder} = drawCore(inputs, () => stream[i++], v2);
+  const inputHash = await sha256hex(canonicalInputs(inputs, alg));
+  const resultHash = await sha256hex(canonicalResult(inputHash, seed, order, skipped, sanctionedOrder));
+  return {order, skipped, sanctionedOrder, inputHash, resultHash};
 }
 
 async function verifyRecord(record) {
   if (record.claimed && !record.resultHash.startsWith(record.claimed)) return "mismatch";
   if (verifications.has(record.id)) return verifications.get(record.id);
   let state = "unverifiable";
-  if (record.alg === ALG && typeof record.seed === "string" && Array.isArray(record.pairs)) {
+  if (ALGS.includes(record.alg) && typeof record.seed === "string" && Array.isArray(record.pairs)) {
     try {
-      const again = await computeDraw(record, record.seed);
+      const again = await computeDraw(record, record.seed, record.alg);
       const same = JSON.stringify(again.order) === JSON.stringify(record.order) &&
         JSON.stringify(again.skipped) === JSON.stringify(record.skipped) &&
+        JSON.stringify(again.sanctionedOrder ?? null) === JSON.stringify(record.sanctionedOrder ?? null) &&
         again.inputHash === record.inputHash && again.resultHash === record.resultHash &&
         record.alpha === obtenerAlpha(record.pairs.filter(id => !record.sanctioned.includes(id)).length) &&
         (!record.seedHash || record.seedHash === await sha256hex(record.seed));
@@ -936,12 +957,17 @@ function cleanRecord(raw) {
     base.routeDate = raw.routeDate;
   }
   if (raw.alg != null) {
-    if (raw.alg !== ALG || !complete || !isText(raw.seed, 200) || !raw.seed ||
+    if (!ALGS.includes(raw.alg) || !complete || !isText(raw.seed, 200) || !raw.seed ||
         !isIdList(raw.pairs, count) || !isHex64(raw.inputHash) || !isHex64(raw.resultHash) ||
         (raw.seedHash != null && !isHex64(raw.seedHash))) return null;
     Object.assign(base, {alg:raw.alg, seed:raw.seed, pairs:[...raw.pairs], inputHash:raw.inputHash,
       resultHash:raw.resultHash, publicSeed:raw.publicSeed === true});
     if (raw.seedHash) base.seedHash = raw.seedHash;
+    if (raw.alg === ALG) {
+      if (!isIdList(raw.sanctionedOrder, count) || raw.sanctionedOrder.length !== sanctioned.length ||
+          !raw.sanctionedOrder.every(id => sanctionedSet.has(id))) return null;
+      base.sanctionedOrder = [...raw.sanctionedOrder];
+    }
   }
   if (raw.attempt != null) { if (!isInt(raw.attempt, 999)) return null; base.attempt = raw.attempt; }
   if (raw.previous != null) {
@@ -1015,7 +1041,9 @@ const winnersOf = r => r.order ?? r.winners ?? [];
 const pairSetOf = r => new Set(r.pairs ?? []);
 const waitlistOf = r => {
   const pairs = pairSetOf(r);
-  return (r.skipped ?? []).map(id => ({id, size:r.pairs ? (pairs.has(id) ? 2 : 1) : null}));
+  const size = id => r.pairs ? (pairs.has(id) ? 2 : 1) : null;
+  return [...(r.skipped ?? []).map(id => ({id, size:size(id)})),
+    ...(r.sanctionedOrder ?? []).map(id => ({id, size:size(id), sanctioned:true}))];
 };
 const recordTitle = r => r.name || "Sorteo sin nombre";
 
@@ -1174,8 +1202,9 @@ function summarize() {
   const eligiblePairs = draft.pairs.length - sanctionedPairs;
   const individual = eligible - eligiblePairs;
   const totalPeople = eligible + eligiblePairs;
-  const summary = draft.capacity + " plazas · " + eligible + (eligible === 1 ? " inscripción participa" : " inscripciones participan") +
-    (eligiblePairs ? " (" + eligiblePairs + " de pareja)" : "") + " · " + sanctioned + (sanctioned === 1 ? " sancionada" : " sancionadas");
+  const summary = draft.capacity + " plazas · " + eligible + (eligible === 1 ? " inscripción opta" : " inscripciones optan") + " a plaza" +
+    (eligiblePairs ? " (" + eligiblePairs + " de pareja)" : "") + " · " + sanctioned + (sanctioned === 1 ? " sancionada" : " sancionadas") +
+    (sanctioned ? " (al final de los suplentes)" : "");
   let note = "";
   if (!eligible) note = "Todas las inscripciones están sancionadas; no hay nada que sortear.";
   else if (totalPeople <= draft.capacity) note = "Hay plaza para todas las personas elegibles (" + totalPeople + "); el sorteo solo fijará el orden.";
@@ -1354,7 +1383,7 @@ async function performDraw() {
     id:newId(), version:5, alg:ALG, name:draft.name, date:new Date().toISOString(), ...inputs,
     seed, seedHash:await sha256hex(seed), publicSeed:!!custom,
     inputHash:result.inputHash, resultHash:result.resultHash,
-    order:result.order, skipped:result.skipped, attempt:currentPrior.length + 1
+    order:result.order, skipped:result.skipped, sanctionedOrder:result.sanctionedOrder, attempt:currentPrior.length + 1
   };
   if (draft.routeDate) record.routeDate = draft.routeDate;
   if (currentPrior.length) {
@@ -1436,7 +1465,7 @@ function renderHistory() {
     stats.className = "history-stats";
     for (const [label, value, color] of [
       ["Admitidas", winnersOf(record).length, "var(--primary)"],
-      ["En espera", (record.skipped ?? []).length, "var(--text-main)"],
+      ["Suplentes", waitlistOf(record).length, "var(--text-main)"],
       ["Sancionadas", (record.sanctioned ?? []).length, "var(--sanc-text)"]]) {
       const stat = document.createElement("div");
       stat.className = "history-stat";
@@ -1478,7 +1507,7 @@ function speak(text) {
   });
 }
 
-const itemLabel = item => "Inscripción " + item.id + (item.size === 2 ? " · pareja (2 personas)" : "");
+const itemLabel = item => "Inscripción " + item.id + (item.size === 2 ? " · pareja (2 personas)" : "") + (item.sanctioned ? " · sancionada" : "");
 
 function stopReveal() {
   clearTimeout(revealTimer);
@@ -1534,7 +1563,8 @@ function finishReveal() {
   const filled = used(winners);
   $("result-title").textContent = "Resultados del sorteo";
   $("result-summary").textContent = winners.length + " inscripciones admitidas · " + filled + "/" + selected.capacity + " plazas ocupadas";
-  $("result-note").textContent = filled < selected.capacity ? (selected.capacity - filled) + " plazas libres." : "";
+  $("result-note").textContent = filled < selected.capacity
+    ? (selected.capacity - filled) + " plazas libres" + (waitlistOf(selected).length ? ": se ofrecen a la lista de suplentes por orden." : ".") : "";
   if (!winners.length) $("result-note").textContent += " Ninguna inscripción obtuvo plaza.";
   $("finish").hidden = $("mute").hidden = true;
   $("exports").hidden = false;
@@ -1542,7 +1572,7 @@ function finishReveal() {
   $("waitlist-box").hidden = !wait.length;
   $("waitlist").replaceChildren();
   for (const item of wait) addRow($("waitlist"), itemLabel(item));
-  const sanctioned = selected.sanctioned ?? [];
+  const sanctioned = selected.sanctionedOrder ? [] : selected.sanctioned ?? [];
   $("sanctioned-details").hidden = !sanctioned.length;
   $("sanctioned-list").replaceChildren();
   for (const id of sanctioned) addRow($("sanctioned-list"), "Inscripción " + id);
@@ -1667,8 +1697,8 @@ async function exportText() {
   const list = winnersOf(record);
   rows.push(...(list.length ? list.map((item, i) => (i + 1) + ". " + itemLabel(item)) : ["Ninguna"]));
   const wait = waitlistOf(record);
-  if (wait.length) rows.push("", "LISTA DE ESPERA (suplentes, por orden)", ...wait.map((item, i) => (i + 1) + ". " + itemLabel(item)));
-  const sanctioned = record.sanctioned ?? [];
+  if (wait.length) rows.push("", "LISTA DE SUPLENTES (por orden de llamada)", ...wait.map((item, i) => (i + 1) + ". " + itemLabel(item)));
+  const sanctioned = record.sanctionedOrder ? [] : record.sanctioned ?? [];
   if (sanctioned.length) rows.push("", "SANCIONADAS (no participaron)", formatList(sanctioned));
   rows.push("", "DATOS DE VERIFICACIÓN", ...techLines(record));
   download(rows.join("\r\n"), "sorteo-" + record.id + ".txt", "text/plain;charset=utf-8");
@@ -1678,8 +1708,8 @@ function exportCsv() {
   const record = selected;
   const rows = ["Resultado;Posición;Inscripción;Personas"];
   winnersOf(record).forEach((item, i) => rows.push(["Admitida", i + 1, item.id, item.size].join(";")));
-  waitlistOf(record).forEach((item, i) => rows.push(["Lista de espera", i + 1, item.id, item.size ?? ""].join(";")));
-  for (const id of record.sanctioned ?? []) rows.push(["Sancionada", "", id, ""].join(";"));
+  waitlistOf(record).forEach((item, i) => rows.push([item.sanctioned ? "Suplente (sancionada)" : "Suplente", i + 1, item.id, item.size ?? ""].join(";")));
+  if (!record.sanctionedOrder) for (const id of record.sanctioned ?? []) rows.push(["Sancionada", "", id, ""].join(";"));
   download("﻿" + rows.join("\r\n"), "sorteo-" + record.id + ".csv", "text/csv;charset=utf-8");
 }
 
@@ -1706,7 +1736,7 @@ const enc = v => encodeURIComponent(v).replace(/%2C/g, ",");
 function verifyUrl(r) {
   const t = new Date(r.date);
   const stamp = Number.isFinite(t.valueOf()) ? t.toISOString().slice(0, 19).replace(/[-:T]/g, "") : "";
-  const parts = [["v", "1"], ["n", r.name || ""], ["r", (r.routeDate || "").replace(/-/g, "")], ["t", stamp],
+  const parts = [["v", r.alg === ALG_V1 ? "1" : "2"], ["n", r.name || ""], ["r", (r.routeDate || "").replace(/-/g, "")], ["t", stamp],
     ["c", r.capacity], ["s", r.count], ["p", formatList(r.pairs).replace(/ /g, "")],
     ["x", formatList(r.sanctioned).replace(/ /g, "")], ["k", r.seed], ["a", r.attempt || 1], ["h", r.resultHash.slice(0, 12)]];
   return location.origin + location.pathname + "#" + parts.filter(([k, v]) => v !== "" || k === "p").map(([k, v]) => k + "=" + enc(v)).join("&");
@@ -1714,7 +1744,8 @@ function verifyUrl(r) {
 
 async function recordFromVerifyHash(hash) {
   const q = new URLSearchParams(hash.slice(1));
-  if (q.get("v") !== "1") return null;
+  const alg = {1:ALG_V1, 2:ALG}[q.get("v")];
+  if (!alg) return null;
   const capacity = Number(q.get("c")), count = Number(q.get("s")), attempt = Number(q.get("a") || 1);
   const claimed = (q.get("h") || "").toLowerCase();
   const seed = q.get("k") || "";
@@ -1726,12 +1757,13 @@ async function recordFromVerifyHash(hash) {
   const t = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?$/.exec(q.get("t") || "");
   const eligiblePairs = pairs.ids.filter(id => !sanctioned.ids.includes(id)).length;
   const inputs = {capacity, count, pairs:pairs.ids, sanctioned:sanctioned.ids, alpha:obtenerAlpha(eligiblePairs)};
-  const result = await computeDraw(inputs, seed);
+  const result = await computeDraw(inputs, seed, alg);
   const record = {
-    id:"qr-" + claimed, alg:ALG, name:(q.get("n") || "").slice(0, 120),
+    id:"qr-" + claimed, alg, name:(q.get("n") || "").slice(0, 120),
     date:t ? new Date(Date.UTC(+t[1], t[2] - 1, +t[3], +t[4], +t[5], +(t[6] || 0))).toISOString() : new Date(0).toISOString(),
     ...inputs, seed, seedHash:await sha256hex(seed), inputHash:result.inputHash, resultHash:result.resultHash,
-    order:result.order, skipped:result.skipped, attempt, claimed, fromQr:true
+    order:result.order, skipped:result.skipped, attempt, claimed, fromQr:true,
+    ...(result.sanctionedOrder ? {sanctionedOrder:result.sanctionedOrder} : {})
   };
   if (r) record.routeDate = r[1] + "-" + r[2] + "-" + r[3];
   return record;
@@ -1747,7 +1779,11 @@ function lookupNumber() {
   const w = winnersOf(selected).findIndex(i => i.id === n);
   const wait = waitlistOf(selected).findIndex(i => i.id === n);
   if (w >= 0) { out.textContent = "✓ La inscripción " + n + " está ADMITIDA."; out.classList.add("ok"); }
-  else if (wait >= 0) { out.textContent = "La inscripción " + n + " está en la LISTA DE ESPERA, puesto " + (wait + 1) + "."; out.classList.add("warn"); }
+  else if (wait >= 0) {
+    out.textContent = "La inscripción " + n + " está en la LISTA DE SUPLENTES, puesto " + (wait + 1) +
+      (waitlistOf(selected)[wait].sanctioned ? " (al final por estar sancionada)." : ".");
+    out.classList.add("warn");
+  }
   else if ((selected.sanctioned ?? []).includes(n)) { out.textContent = "La inscripción " + n + " estaba sancionada y no participó."; out.classList.add("bad"); }
   else out.textContent = "La inscripción " + n + " no aparece en este resultado.";
 }
@@ -1820,8 +1856,8 @@ async function actaPdf(record) {
   };
   line("Sorteo realizado el " + labelDate(record), 11, "bold");
   line(record.capacity + " plazas · " + record.count + " inscripciones recibidas" + (eligiblePairs ? " (" + eligiblePairs + " de pareja)" : ""));
-  line(list.length + " inscripciones admitidas" + (eligiblePairs ? " (" + used(list) + " personas)" : "") + " · " + wait.length + " en lista de espera" +
-    (sanc.length ? " · " + sanc.length + " sancionadas sin participar" : ""));
+  line(list.length + " inscripciones admitidas" + (eligiblePairs ? " (" + used(list) + " personas)" : "") + " · " + wait.length + " suplentes" +
+    (sanc.length ? (record.sanctionedOrder ? " (las " + sanc.length + " sancionadas, al final)" : " · " + sanc.length + " sancionadas sin participar") : ""));
   if (record.attempt > 1) line("Repetición del sorteo (intento n.º " + record.attempt + "). Motivo: " + (record.reason || "no indicado") + ".", 10, "bold", [146, 64, 14]);
   if (record.supersededBy) line("ATENCIÓN: este resultado fue sustituido por un sorteo posterior.", 10, "bold", [153, 27, 27]);
   y += 1;
@@ -1856,7 +1892,8 @@ async function actaPdf(record) {
       if (col === 0 && y + ch > BOTTOM) { newPage(); section(title, true); }
       const x = M + col * cw;
       doc.setDrawColor(203, 213, 225).setLineWidth(0.2);
-      doc.rect(x + 0.4, y, cw - 0.8, ch - 1);
+      if (item.sanctioned) { doc.setFillColor(254, 226, 226); doc.rect(x + 0.4, y, cw - 0.8, ch - 1, "FD"); }
+      else doc.rect(x + 0.4, y, cw - 0.8, ch - 1);
       if (ranked) {
         doc.setFont("helvetica", "normal").setFontSize(7).setTextColor(...grey);
         doc.text((i + 1) + "º", x + 1.5, y + 3);
@@ -1864,17 +1901,19 @@ async function actaPdf(record) {
       const cx = x + cw / 2 + (ranked ? 1.6 : 0);
       doc.setFont("helvetica", "bold").setFontSize(ranked ? 13 : 14).setTextColor(0);
       doc.text(String(item.id), cx, y + 6.2, {align:"center"});
-      if (item.size === 2) {
-        doc.setFont("helvetica", "normal").setFontSize(6.5).setTextColor(...grey);
-        doc.text("pareja", cx, y + 9, {align:"center"});
+      const tag = [item.size === 2 ? "pareja" : "", item.sanctioned ? "sancionada" : ""].filter(Boolean).join(" · ");
+      if (tag) {
+        doc.setFont("helvetica", "normal").setFontSize(6.5).setTextColor(...(item.sanctioned ? [153, 27, 27] : grey));
+        doc.text(tag, cx, y + 9, {align:"center"});
       }
     });
     y += ch + 3;
   };
   grid("INSCRIPCIONES ADMITIDAS (" + list.length + "), ORDENADAS POR NÚMERO", [...list].sort((a, b) => a.id - b.id), false);
-  grid("LISTA DE ESPERA, POR ORDEN DE LLAMADA (" + wait.length + ")", wait, true);
-  if (wait.length) line("Si una inscripción admitida renuncia, la plaza pasa a la primera de la lista de espera que quepa (una pareja necesita 2 plazas libres).", 9, "normal", grey);
-  if (sanc.length) {
+  grid("LISTA DE SUPLENTES, POR ORDEN DE LLAMADA (" + wait.length + ")", wait, true);
+  if (wait.length) line("Si una inscripción admitida renuncia, la plaza pasa a la primera de la lista de suplentes que quepa (una pareja necesita 2 plazas libres)." +
+    (record.sanctionedOrder && sanc.length ? " Las inscripciones sancionadas (en rojo) van al final de la lista, en el orden que ha salido en el sorteo." : ""), 9, "normal", grey);
+  if (sanc.length && !record.sanctionedOrder) {
     section("SANCIONADAS (NO PARTICIPAN)");
     y += 1.5;
     doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(0);
