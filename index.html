@@ -450,10 +450,9 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
 <header><div class="wrap">
   <strong>Sorteo de Senderos</strong>
   <nav class="actions operator-only" aria-label="Herramientas">
-    <button id="open-history">Historial</button>
-    <button id="spectator" aria-pressed="false" title="Oculta los controles de edición para proyectar la pantalla">Modo espectador</button>
-    <button id="theme-toggle" aria-label="Cambiar tema">🌙</button>
+    <button id="open-history">Sorteos anteriores</button>
     <button id="help">Ayuda</button>
+    <button id="theme-toggle" aria-label="Cambiar tema">🌙</button>
   </nav>
 </div></header>
 
@@ -468,46 +467,51 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
 
   <section id="setup" class="panel">
     <h1 tabindex="-1">Configura el sorteo</h1>
-    <p class="muted">Asigna plazas a solicitudes numeradas de una o dos personas.</p>
+    <p class="muted">Rellena los datos de la actividad. El sorteo solo usa los números de inscripción: <strong>no escribas nombres ni datos personales</strong>.</p>
     <form id="config" style="margin-top: 32px;">
-      <label>Actividad <span class="field-hint">Aparece en el acta y en el historial.</span>
+      <label>Nombre de la actividad <span class="field-hint">Aparece en el acta que se publica.</span>
         <input id="name" type="text" maxlength="120" placeholder="Ej.: Sendero Sierra de Huétor" autocomplete="off"></label>
       <label>Fecha de la actividad
         <input id="route-date" type="date"></label>
       <label>Plazas disponibles <input id="capacity" type="number" min="1" max="500" required></label>
-      <label>Solicitudes recibidas <input id="count" type="number" min="1" max="500" required></label>
+      <label>Número de inscripciones <span class="field-hint">Se numeran del 1 a este número.</span> <input id="count" type="number" min="1" max="500" required></label>
       <p id="setup-note" class="notice"></p>
       <button class="primary edit-only" style="margin-top: 12px; padding: 12px 28px; font-size: 1.1rem;">Siguiente paso →</button>
     </form>
   </section>
 
   <section id="types" class="panel" hidden>
-    <h1 tabindex="-1">Marca las solicitudes</h1>
+    <h1 tabindex="-1">Marca las sancionadas</h1>
     <p id="drawn-note" class="notice"></p>
-    <p class="muted">Escribe o pega los números de las parejas y de las sancionadas (admite rangos como <strong>12-15</strong> y una columna copiada de Excel). También puedes pulsar cada número: <strong style="color:var(--text-main)">individual → pareja → sancionada simple → sancionada doble → individual</strong>. Una solicitud que está en las dos listas es una sancionada doble.</p>
-    <div class="bulk edit-only">
-      <label>Parejas <span class="field-hint">Solicitudes de 2 personas.</span>
-        <textarea id="pairs-list" rows="3" spellcheck="false" placeholder="Ej.: 3, 15, 27-30"></textarea></label>
-      <label>Sancionadas <span class="field-hint">No participan en el sorteo.</span>
-        <textarea id="sanc-list" rows="3" spellcheck="false" placeholder="Ej.: 8, 41"></textarea></label>
-    </div>
+    <p class="muted">Las inscripciones sancionadas (por no acudir a senderos anteriores) no entran en el sorteo. Escribe sus números separados por comas o pulsa cada número en la cuadrícula. Si no hay ninguna, déjalo vacío.</p>
+    <label class="edit-only">Inscripciones sancionadas
+      <textarea id="sanc-list" rows="2" spellcheck="false" placeholder="Ej.: 8, 41, 57"></textarea></label>
     <p id="bulk-note" class="notice"></p>
-    <p id="summary" style="font-size: 1.15rem; font-weight: 700; margin-top: 20px; color: var(--primary);"></p>
+    <p id="summary" style="font-size: 1.15rem; font-weight: 700; margin-top: 12px; color: var(--primary);"></p>
     <p id="capacity-note" class="notice"></p>
-    <div class="actions edit-only" style="margin: 24px 0;">
-      <button id="review" class="primary" style="padding: 12px 28px; font-size: 1.05rem;">Revisar sorteo →</button>
-      <button id="singles">Todas individuales</button>
-      <button id="pairs">Todas en pareja</button>
-      <button id="clear-sanctions">Quitar sanciones</button>
+    <div class="actions edit-only" style="margin: 20px 0;">
+      <button id="review" class="primary" style="padding: 12px 28px; font-size: 1.05rem;">Revisar y sortear →</button>
+      <button id="clear-sanctions">Quitar todas las sanciones</button>
     </div>
-    <div id="tickets" class="grid" role="group" aria-label="Solicitudes"></div>
+    <details id="pairs-details" class="edit-only">
+      <summary>Opcional: inscripciones de dos personas (parejas)</summary>
+      <p class="muted" style="font-size: 0.9rem;">Úsalo solo si hay inscripciones que cuentan como dos personas y deben ir juntas. Ocupan 2 plazas y el sorteo compensa para que tengan la misma probabilidad que una inscripción individual.</p>
+      <label>Inscripciones de pareja
+        <textarea id="pairs-list" rows="2" spellcheck="false" placeholder="Ej.: 3, 15, 27-30"></textarea></label>
+      <div class="actions">
+        <button id="singles">Ninguna es pareja</button>
+        <button id="pairs">Todas son parejas</button>
+      </div>
+    </details>
+    <div id="tickets" class="grid" role="group" aria-label="Inscripciones"></div>
   </section>
 
   <section id="result" hidden>
     <p id="shared-note" class="notice"></p>
     <div class="actions" style="margin-bottom: 20px; justify-content: flex-end;">
       <button id="save-shared" hidden>Guardar en el historial</button>
-      <button id="pdf" class="primary" style="padding: 12px 24px; font-size: 1.1rem; background: #0ea5e9; border-color: #0ea5e9; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);">📄 Descargar acta para el tablón (PDF)</button>
+      <button id="fresh" class="edit-only operator-only">Nuevo sorteo</button>
+      <button id="pdf" class="primary" style="padding: 12px 24px; font-size: 1.1rem; background: #0ea5e9; border-color: #0ea5e9; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);">🖨️ Descargar acta para imprimir (PDF)</button>
     </div>
 
     <div class="panel">
@@ -519,32 +523,34 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
       <p id="result-note" class="notice"></p>
       <p id="repeat-note" class="notice"></p>
       <div class="lookup">
-        <label for="lookup">¿Tienes una solicitud? Escribe tu número</label>
+        <label for="lookup">¿Tienes una inscripción? Escribe tu número</label>
         <input id="lookup" type="number" inputmode="numeric" min="1" max="500" autocomplete="off">
         <p id="lookup-out" class="lookup-out" aria-live="polite"></p>
       </div>
 
-      <div class="actions operator-only" id="exports" style="margin-top: 32px;">
+      <div class="actions">
         <button id="finish" class="primary" hidden style="padding: 12px 28px; font-size: 1.05rem;">Mostrar todos</button>
         <button id="mute" aria-pressed="false" hidden>Silenciar voz</button>
-        <div class="actions" style="margin-left: auto;">
-          <button id="present">Modo presentación</button>
-          <button id="txt">TXT</button>
-          <button id="csv">CSV</button>
-          <button id="share">Copiar enlace de comprobación</button>
-          <button id="qr">Código QR de comprobación</button>
-          <button id="video">Vídeo</button>
-          <button id="fresh" class="edit-only">Nuevo sorteo</button>
-        </div>
       </div>
+      <details id="exports" class="operator-only">
+        <summary>Más opciones</summary>
+        <div class="actions">
+          <button id="present">Mostrar en pantalla grande</button>
+          <button id="qr">Ver código QR</button>
+          <button id="share">Copiar enlace de comprobación</button>
+          <button id="txt">Descargar TXT</button>
+          <button id="csv">Descargar CSV (Excel)</button>
+          <button id="video">Vídeo</button>
+        </div>
+      </details>
     </div>
 
     <div class="panel">
-      <h2>Solicitudes admitidas</h2>
+      <h2>Inscripciones admitidas</h2>
       <ol id="winners" class="lead-list"></ol>
       <div id="waitlist-box" hidden>
         <h2 style="margin-top: 28px;">Lista de espera (suplentes, por orden)</h2>
-        <p class="muted" style="font-size: 0.9rem;">Si una solicitud admitida renuncia, la plaza pasa a la primera de esta lista que quepa (una pareja necesita 2 plazas libres).</p>
+        <p class="muted" style="font-size: 0.9rem;">Si una inscripción admitida renuncia, la plaza pasa a la primera de esta lista que quepa (una pareja necesita 2 plazas libres).</p>
         <ol id="waitlist" style="padding-left: 24px; margin-top: 12px;"></ol>
       </div>
       <details id="sanctioned-details" hidden>
@@ -581,7 +587,7 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
 <!-- Overlay Modo Presentación -->
 <div id="presentation-overlay" class="pdf-hidden" aria-hidden="true" inert role="dialog" aria-label="Modo presentación">
   <div id="presentation-counter"></div>
-  <div id="presentation-label">Solicitud admitida</div>
+  <div id="presentation-label">Inscripción admitida</div>
   <div id="presentation-content">?</div>
   <div id="presentation-controls">
     <button id="present-prev">← Anterior</button>
@@ -595,45 +601,58 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
   <h2 id="confirm-title">Confirma el sorteo</h2>
   <p id="confirm-name" style="font-weight: 700; margin-bottom: 4px;"></p>
   <p id="confirm-summary" style="font-weight: 700; font-size: 1.1rem;"></p>
-  <p class="muted" style="font-size: 0.95rem;">Cada persona tiene una papeleta. Las parejas van juntas: necesitan 2 plazas y, si solo queda 1, pasan a la lista de espera. Las sancionadas no participan.</p>
   <p id="confirm-note" class="notice"></p>
-  <label style="margin-top: 16px;">Semilla pública (opcional)
-    <span class="field-hint">Déjala vacía para usar una aleatoria. Si la anuncias antes (por ejemplo, el número premiado de un sorteo oficial de una fecha posterior al cierre de inscripciones), cualquiera podrá reproducir el resultado.</span>
-    <input id="seed" type="text" maxlength="200" autocomplete="off" spellcheck="false">
-  </label>
-  <p id="seed-fp" class="muted" style="font-size: 0.85rem; word-break: break-all;"></p>
   <div id="repeat-box" hidden>
     <p class="notice" id="repeat-warning"></p>
-    <label>Motivo de la repetición <span class="field-hint">Obligatorio (mínimo 10 caracteres). Aparecerá en el acta del nuevo sorteo.</span>
+    <label>Motivo de la repetición <span class="field-hint">Obligatorio. Aparecerá en el acta del nuevo sorteo.</span>
       <textarea id="repeat-reason" rows="2" maxlength="500"></textarea></label>
   </div>
-  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-    <input id="animate" type="checkbox" style="width: 18px; height: 18px;"> Mostrar las admitidas una a una
+  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 12px;">
+    <input id="autosave" type="checkbox" checked style="width: 18px; height: 18px;"> Descargar el acta para imprimir (PDF) al terminar
   </label>
-  <label id="voice-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-    <input id="voice" type="checkbox" style="width: 18px; height: 18px;"> Anunciar los números en voz alta
-  </label>
-  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-    <input id="autosave" type="checkbox" checked style="width: 18px; height: 18px;"> Descargar el acta en PDF al terminar
-  </label>
+  <details style="margin-top: 8px;">
+    <summary>Opciones avanzadas</summary>
+    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+      <input id="animate" type="checkbox" style="width: 18px; height: 18px;"> Mostrar las admitidas una a una
+    </label>
+    <label id="voice-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+      <input id="voice" type="checkbox" style="width: 18px; height: 18px;"> Anunciar los números en voz alta
+    </label>
+    <label style="margin-top: 12px;">Semilla pública (opcional)
+      <span class="field-hint">Déjala vacía y la aplicación usará una aleatoria. Solo si se anuncia antes una semilla pública (por ejemplo, el número premiado de un sorteo oficial posterior al cierre de inscripciones).</span>
+      <input id="seed" type="text" maxlength="200" autocomplete="off" spellcheck="false">
+    </label>
+    <p id="seed-fp" class="muted" style="font-size: 0.85rem; word-break: break-all;"></p>
+    <button id="listen">Escuchar resumen</button>
+  </details>
   <div class="actions">
     <form method="dialog"><button>Volver</button></form>
-    <button id="listen" style="margin-left: auto;">Escuchar aviso</button>
-    <button id="start" class="primary" style="padding: 12px 28px; font-size: 1.05rem;">Realizar sorteo</button>
+    <button id="start" class="primary" style="padding: 12px 28px; font-size: 1.05rem; margin-left: auto;">Realizar sorteo</button>
   </div>
 </dialog>
 
 <dialog id="help-dialog" aria-labelledby="help-title">
   <h2 id="help-title">Ayuda</h2>
-  <p><strong>Pasos.</strong> Pon el nombre de la actividad, las plazas y el número de solicitudes. Después indica qué solicitudes son parejas y cuáles están sancionadas (escribiendo los números o pulsándolos), revisa el resumen y realiza el sorteo.</p>
-  <p><strong>Cómo se sortea.</strong> Cada persona tiene una papeleta y se van sacando al azar. Cuando sale una persona de una pareja, entra la pareja completa si quedan 2 plazas; si solo queda 1, la pareja pasa a la lista de espera. Como una pareja tiene dos papeletas, cada una pesa algo menos (ajuste α = 0,95). Así una pareja tiene la misma probabilidad de conseguir plaza que una solicitud individual; está comprobado por simulación con un margen de ±2 %.</p>
-  <p><strong>Lista de espera.</strong> Las solicitudes que no entran quedan ordenadas por el orden en que salieron. Es el orden de los suplentes.</p>
-  <p><strong>Verificación.</strong> Cada sorteo usa una semilla. El resultado se calcula a partir de la semilla y de los datos (plazas, solicitudes, parejas y sancionadas), y el acta guarda las huellas SHA-256 de todo ello. La aplicación vuelve a calcular el sorteo cada vez que abres un acta: si alguien cambia un dato, aparece «No coincide». El acta en PDF lleva un código QR: al escanearlo con el móvil, la web repite el sorteo con los mismos datos y la misma semilla, muestra el resultado, permite buscar un número y confirma que coincide con el código impreso en el acta. Para que nadie pueda elegir la semilla a conveniencia, anuncia antes del sorteo la semilla pública o la huella de la semilla aleatoria que aparece en la confirmación.</p>
-  <p><strong>Repeticiones.</strong> Si se sortea otra vez la misma actividad, hay que indicar el motivo. El acta nueva muestra el número de intento y el motivo, y la anterior queda marcada como sustituida.</p>
-  <p><strong>Datos.</strong> Todo se guarda solo en este navegador; no se envía nada a ningún servidor. Descarga la copia JSON para no perder el historial. El modo espectador solo oculta botones al proyectar; no es una medida de seguridad.</p>
-  <p><strong>Algoritmo (para comprobaciones externas).</strong> Los números aleatorios salen de SHA-256(semilla + "|" + n), con n = 0, 1, 2…; cada huella de 32 bytes da 4 valores (por cada 8 bytes: 32 bits altos × 2²¹ + 21 bits siguientes, dividido entre 2⁵³). Las papeletas se ordenan por número de solicitud (las dos de una pareja, seguidas), con peso 1 para individuales y 1/2^α para parejas, y en cada extracción se elige una papeleta por su peso con el siguiente valor.</p>
+  <ol style="padding-left: 20px;">
+    <li><strong>Datos:</strong> nombre de la actividad, fecha, plazas y número de inscripciones (se numeran del 1 en adelante).</li>
+    <li><strong>Sancionadas:</strong> escribe o pulsa los números de las inscripciones sancionadas. No participan.</li>
+    <li><strong>Sortear:</strong> revisa el resumen y pulsa «Realizar sorteo».</li>
+    <li><strong>Imprimir:</strong> se descarga el acta en PDF. Imprímela y colócala en el tablón.</li>
+  </ol>
+  <p><strong>¿Cómo se comprueba?</strong> El acta lleva un código QR. Cualquiera puede escanearlo con la cámara del móvil: la web repite el sorteo con los mismos datos, dice si el resultado coincide con el acta («✓ Verificado») y permite buscar un número de inscripción.</p>
+  <p><strong>Lista de espera.</strong> Las inscripciones que no entran quedan en orden (1º, 2º…). Si alguien renuncia, la plaza pasa a la primera de la lista.</p>
+  <p><strong>Si hay que repetir un sorteo</strong> (por ejemplo, por un error al marcar las sancionadas), la aplicación pide el motivo y lo escribe en la nueva acta, que indica que es una repetición.</p>
+  <p><strong>Privacidad.</strong> La aplicación solo trabaja con números de inscripción. No pide ni guarda nombres, DNI, teléfonos ni ningún otro dato personal, y no envía nada a ningún servidor. El historial de sorteos se guarda solo en este navegador. No escribas datos personales en el nombre de la actividad: aparece en el acta y en el QR.</p>
+  <details>
+    <summary>Información técnica</summary>
+    <p><strong>Método.</strong> Cada persona tiene una papeleta y se van sacando al azar. Cuando sale una persona de una pareja, entra la pareja completa si quedan 2 plazas; si solo queda 1, la pareja pasa a la lista de espera. Como una pareja tiene dos papeletas, cada una pesa algo menos (ajuste α = 0,95), de modo que una pareja tiene la misma probabilidad de conseguir plaza que una inscripción individual (comprobado por simulación, ±2 %).</p>
+    <p><strong>Verificación.</strong> Cada sorteo usa una semilla aleatoria (o una pública). El resultado se calcula a partir de la semilla y de los datos, y se guardan las huellas SHA-256. El QR contiene los datos y la semilla; la web repite el cálculo y compara la huella con el código impreso. Para evitar que nadie elija la semilla a conveniencia, se puede anunciar antes una semilla pública (en «Opciones avanzadas» al confirmar).</p>
+    <p><strong>Algoritmo.</strong> Los números aleatorios salen de SHA-256(semilla + "|" + n), con n = 0, 1, 2…; cada huella de 32 bytes da 4 valores (por cada 8 bytes: 32 bits altos × 2²¹ + 21 bits siguientes, dividido entre 2⁵³). Las papeletas se ordenan por número de inscripción (las dos de una pareja, seguidas), con peso 1 para individuales y 1/2^α para parejas, y en cada extracción se elige una papeleta por su peso con el siguiente valor.</p>
+    <p><strong>Copias.</strong> En «Sorteos anteriores» puedes descargar una copia de seguridad del historial (JSON) para llevarla a otro equipo.</p>
+  </details>
   <div class="actions">
-    <button id="simulation">Simulador de probabilidades (avanzado)</button>
+    <button id="spectator" aria-pressed="false">Modo espectador (ocultar botones al proyectar)</button>
+    <button id="simulation">Simulador de probabilidades</button>
     <form method="dialog" style="margin-left: auto;"><button class="primary">Cerrar</button></form>
   </div>
 </dialog>
@@ -651,10 +670,10 @@ body.spectator .edit-only, body.public-view .operator-only { display: none !impo
 
 <dialog id="sim-dialog" aria-labelledby="sim-title">
   <h2 id="sim-title">Simulación de probabilidades</h2>
-  <p class="muted">Compara la probabilidad de conseguir plaza de una solicitud individual y de una pareja según el valor de α. Con α = 0 (sin ajuste) las parejas tienen más probabilidad de entrar; con α ≈ 0,95 (el valor que usa la aplicación) ambas tienen la misma; con α &gt; 1 se penaliza a las parejas.</p>
+  <p class="muted">Compara la probabilidad de conseguir plaza de una inscripción individual y de una pareja según el valor de α. Con α = 0 (sin ajuste) las parejas tienen más probabilidad de entrar; con α ≈ 0,95 (el valor que usa la aplicación) ambas tienen la misma; con α &gt; 1 se penaliza a las parejas.</p>
   <div class="sim-controls">
     <label>Plazas <input id="sim-capacity" type="number" min="1" max="500" value="50"></label>
-    <label>Solicitudes <input id="sim-count" type="number" min="2" max="500" value="100"></label>
+    <label>Inscripciones <input id="sim-count" type="number" min="2" max="500" value="100"></label>
     <label>Parejas <input id="sim-pairs" type="number" min="0" max="500" value="5"></label>
     <label>Simulaciones <input id="sim-runs" type="number" min="100" max="1000000" value="10000"></label>
     <label>α mínimo <input id="sim-alpha-min" type="number" min="0" max="5" step="0.05" value="0"></label>
@@ -691,7 +710,7 @@ const people = n => n === 1 ? "1 persona" : n + " personas";
 const used = items => items.reduce((sum, item) => sum + item.size, 0);
 const labelDate = r => Number.isFinite(Date.parse(r.date)) ? new Date(r.date).toLocaleString("es-ES") : r.date;
 const labelDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? new Date(d + "T12:00:00").toLocaleDateString("es-ES", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) : "";
-const blank = () => ({capacity:50, count:100, pairs:[], sanctioned:[], name:"", routeDate:"", attempts:[]});
+const blank = () => ({capacity:null, count:null, pairs:[], sanctioned:[], name:"", routeDate:"", attempts:[]});
 const voiceOK = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 const isHex64 = v => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
 const isText = (v, max) => typeof v === "string" && v.length <= max;
@@ -1122,8 +1141,8 @@ function updateControls() {
 function renderSetup() {
   $("name").value = draft.name;
   $("route-date").value = draft.routeDate;
-  $("capacity").value = draft.capacity;
-  $("count").value = draft.count;
+  $("capacity").value = draft.capacity ?? "";
+  $("count").value = draft.count ?? "";
   $("setup-note").textContent = "";
 }
 
@@ -1142,7 +1161,7 @@ $("config").onsubmit = event => {
   };
   saveDraft();
   go("types");
-  if (lost.length) $("status").textContent = "Se han quitado las marcas de las solicitudes " + formatList(lost) + " porque superan el nuevo número de solicitudes.";
+  if (lost.length) $("status").textContent = "Se han quitado las marcas de las inscripciones " + formatList(lost) + " porque superan el nuevo número de inscripciones.";
 };
 
 // --- Paso 2 ---
@@ -1155,13 +1174,12 @@ function summarize() {
   const eligiblePairs = draft.pairs.length - sanctionedPairs;
   const individual = eligible - eligiblePairs;
   const totalPeople = eligible + eligiblePairs;
-  const summary = draft.capacity + " plazas · " + individual + " individuales · " +
-    eligiblePairs + " parejas · " + sanctioned + " sancionadas (" +
-    sanctionedSingles + " simples, " + sanctionedPairs + " dobles)";
+  const summary = draft.capacity + " plazas · " + eligible + (eligible === 1 ? " inscripción participa" : " inscripciones participan") +
+    (eligiblePairs ? " (" + eligiblePairs + " de pareja)" : "") + " · " + sanctioned + (sanctioned === 1 ? " sancionada" : " sancionadas");
   let note = "";
-  if (!eligible) note = "Todas las solicitudes están sancionadas; no hay nada que sortear.";
+  if (!eligible) note = "Todas las inscripciones están sancionadas; no hay nada que sortear.";
   else if (totalPeople <= draft.capacity) note = "Hay plaza para todas las personas elegibles (" + totalPeople + "); el sorteo solo fijará el orden.";
-  else if (!individual && draft.capacity % 2) note = "Con todas las solicitudes en pareja y un número impar de plazas, sobrará una plaza.";
+  else if (!individual && draft.capacity % 2) note = "Con todas las inscripciones en pareja y un número impar de plazas, sobrará una plaza.";
   $("summary").textContent = $("confirm-summary").textContent = summary;
   $("capacity-note").textContent = $("confirm-note").textContent = note;
   $("review").disabled = spectator || !eligible;
@@ -1174,10 +1192,10 @@ function stateOf(id) {
 }
 
 const ticketLabels = {
-  ind:   {text:"1",   next:"pareja",            full:"individual"},
-  pair:  {text:"2",   next:"sancionada simple", full:"pareja"},
-  sanc1: {text:"⊘ 1", next:"sancionada doble",  full:"sancionada simple"},
-  sanc2: {text:"⊘ 2", next:"individual",        full:"sancionada doble"}
+  ind:   {text:"",           next:"sancionarla",       full:"participa"},
+  pair:  {text:"pareja",     next:"sancionarla",       full:"pareja, participa"},
+  sanc1: {text:"sancionada", next:"quitar la sanción", full:"sancionada"},
+  sanc2: {text:"sancionada", next:"quitar la sanción", full:"pareja sancionada"}
 };
 
 function paintTicket(button, id) {
@@ -1185,7 +1203,7 @@ function paintTicket(button, id) {
   const label = ticketLabels[state];
   button.dataset.state = state;
   button.lastElementChild.textContent = label.text;
-  button.setAttribute("aria-label", "Solicitud " + id + ", " + label.full + ". Pulsa para " + label.next + ".");
+  button.setAttribute("aria-label", "Inscripción " + id + ", " + label.full + ". Pulsa para " + label.next + ".");
 }
 
 function renderTickets() {
@@ -1210,6 +1228,7 @@ function syncLists(force = false) {
 function renderTypes() {
   renderTickets();
   syncLists(true);
+  if (draft.pairs.length) $("pairs-details").open = true;
   $("bulk-note").textContent = "";
   const prior = priorAttempts();
   const n = prior.length;
@@ -1245,13 +1264,10 @@ $("sanc-list").addEventListener("input", applyLists);
 $("pairs-list").addEventListener("change", () => { if (!$("bulk-note").textContent) syncLists(true); });
 $("sanc-list").addEventListener("change", () => { if (!$("bulk-note").textContent) syncLists(true); });
 
+// Pulsar un número solo sanciona o quita la sanción (las parejas se indican en su lista).
 function cycleTicket(id) {
-  const pair = draft.pairs.includes(id);
-  const sanc = draft.sanctioned.includes(id);
-  if (!pair && !sanc) draft.pairs.push(id);
-  else if (pair && !sanc) { draft.pairs = draft.pairs.filter(n => n !== id); draft.sanctioned.push(id); }
-  else if (!pair && sanc) draft.pairs.push(id);
-  else { draft.pairs = draft.pairs.filter(n => n !== id); draft.sanctioned = draft.sanctioned.filter(n => n !== id); }
+  if (draft.sanctioned.includes(id)) draft.sanctioned = draft.sanctioned.filter(n => n !== id);
+  else draft.sanctioned.push(id);
 }
 
 $("tickets").onclick = event => {
@@ -1402,7 +1418,7 @@ function renderHistory() {
     title.textContent = recordTitle(record);
     const desc = document.createElement("p");
     desc.textContent = [labelDay(record.routeDate), "Sorteado el " + labelDate(record),
-      record.count + " solicitudes · " + record.capacity + " plazas"].filter(Boolean).join(" · ");
+      record.count + " inscripciones · " + record.capacity + " plazas"].filter(Boolean).join(" · ");
     const badges = document.createElement("div");
     badges.className = "badges";
     if (record.attempt > 1) badges.append(badge("Intento n.º " + record.attempt, "warn"));
@@ -1462,7 +1478,7 @@ function speak(text) {
   });
 }
 
-const itemLabel = item => "Solicitud " + item.id + (item.size ? " · " + people(item.size) : "");
+const itemLabel = item => "Inscripción " + item.id + (item.size === 2 ? " · pareja (2 personas)" : "");
 
 function stopReveal() {
   clearTimeout(revealTimer);
@@ -1517,9 +1533,9 @@ function finishReveal() {
   while (displayed < winners.length) addRow($("winners"), itemLabel(winners[displayed++]));
   const filled = used(winners);
   $("result-title").textContent = "Resultados del sorteo";
-  $("result-summary").textContent = winners.length + " solicitudes admitidas · " + filled + "/" + selected.capacity + " plazas ocupadas";
+  $("result-summary").textContent = winners.length + " inscripciones admitidas · " + filled + "/" + selected.capacity + " plazas ocupadas";
   $("result-note").textContent = filled < selected.capacity ? (selected.capacity - filled) + " plazas libres." : "";
-  if (!winners.length) $("result-note").textContent += " Ninguna solicitud obtuvo plaza.";
+  if (!winners.length) $("result-note").textContent += " Ninguna inscripción obtuvo plaza.";
   $("finish").hidden = $("mute").hidden = true;
   $("exports").hidden = false;
   const wait = waitlistOf(selected);
@@ -1529,7 +1545,7 @@ function finishReveal() {
   const sanctioned = selected.sanctioned ?? [];
   $("sanctioned-details").hidden = !sanctioned.length;
   $("sanctioned-list").replaceChildren();
-  for (const id of sanctioned) addRow($("sanctioned-list"), "Solicitud " + id);
+  for (const id of sanctioned) addRow($("sanctioned-list"), "Inscripción " + id);
 }
 
 function addRow(list, text) {
@@ -1560,7 +1576,7 @@ function renderResult(record, animate) {
   displayed = 0;
   if (!voiceOK) announce = false;
   $("result-name").textContent = [recordTitle(record), labelDay(record.routeDate)].filter(Boolean).join(" · ");
-  $("result-date").textContent = "Sorteado el " + labelDate(record) + " · " + record.count + " solicitudes · " + record.capacity + " plazas";
+  $("result-date").textContent = "Sorteado el " + labelDate(record) + " · " + record.count + " inscripciones · " + record.capacity + " plazas";
   renderBadges(record);
   renderTech(record);
   $("tech-details").open = false;
@@ -1628,7 +1644,7 @@ async function headerLines(record) {
     "Acta del sorteo: " + recordTitle(record),
     record.routeDate ? "Fecha de la actividad: " + labelDay(record.routeDate) : null,
     "Sorteado el: " + labelDate(record),
-    "Plazas: " + record.capacity + " · Ocupadas: " + used(winnersOf(record)) + " · Solicitudes: " + record.count,
+    "Plazas: " + record.capacity + " · Ocupadas: " + used(winnersOf(record)) + " · Inscripciones: " + record.count,
     record.alg ? "Parejas: " + record.pairs.filter(id => !record.sanctioned.includes(id)).length : null,
     record.attempt > 1 ? "Repetición: intento n.º " + record.attempt + " · Motivo: " + (record.reason || "no indicado") : null,
     record.supersededBy ? "AVISO: este resultado fue sustituido por el sorteo " + record.supersededBy : null,
@@ -1647,7 +1663,7 @@ function techLines(record) {
 
 async function exportText() {
   const record = selected;
-  const rows = [...await headerLines(record), "", "SOLICITUDES ADMITIDAS"];
+  const rows = [...await headerLines(record), "", "INSCRIPCIONES ADMITIDAS"];
   const list = winnersOf(record);
   rows.push(...(list.length ? list.map((item, i) => (i + 1) + ". " + itemLabel(item)) : ["Ninguna"]));
   const wait = waitlistOf(record);
@@ -1660,7 +1676,7 @@ async function exportText() {
 
 function exportCsv() {
   const record = selected;
-  const rows = ["Resultado;Posición;Solicitud;Personas"];
+  const rows = ["Resultado;Posición;Inscripción;Personas"];
   winnersOf(record).forEach((item, i) => rows.push(["Admitida", i + 1, item.id, item.size].join(";")));
   waitlistOf(record).forEach((item, i) => rows.push(["Lista de espera", i + 1, item.id, item.size ?? ""].join(";")));
   for (const id of record.sanctioned ?? []) rows.push(["Sancionada", "", id, ""].join(";"));
@@ -1727,13 +1743,13 @@ function lookupNumber() {
   const n = Number($("lookup").value);
   out.className = "lookup-out";
   if (!$("lookup").value) { out.textContent = ""; return; }
-  if (!isInt(n, selected.count)) { out.textContent = "No hay ninguna solicitud con el número " + $("lookup").value + " (hay " + selected.count + ")."; return; }
+  if (!isInt(n, selected.count)) { out.textContent = "No hay ninguna inscripción con el número " + $("lookup").value + " (hay " + selected.count + ")."; return; }
   const w = winnersOf(selected).findIndex(i => i.id === n);
   const wait = waitlistOf(selected).findIndex(i => i.id === n);
-  if (w >= 0) { out.textContent = "✓ La solicitud " + n + " está ADMITIDA."; out.classList.add("ok"); }
-  else if (wait >= 0) { out.textContent = "La solicitud " + n + " está en la LISTA DE ESPERA, puesto " + (wait + 1) + "."; out.classList.add("warn"); }
-  else if ((selected.sanctioned ?? []).includes(n)) { out.textContent = "La solicitud " + n + " estaba sancionada y no participó."; out.classList.add("bad"); }
-  else out.textContent = "La solicitud " + n + " no aparece en este resultado.";
+  if (w >= 0) { out.textContent = "✓ La inscripción " + n + " está ADMITIDA."; out.classList.add("ok"); }
+  else if (wait >= 0) { out.textContent = "La inscripción " + n + " está en la LISTA DE ESPERA, puesto " + (wait + 1) + "."; out.classList.add("warn"); }
+  else if ((selected.sanctioned ?? []).includes(n)) { out.textContent = "La inscripción " + n + " estaba sancionada y no participó."; out.classList.add("bad"); }
+  else out.textContent = "La inscripción " + n + " no aparece en este resultado.";
 }
 $("lookup").addEventListener("input", lookupNumber);
 
@@ -1803,13 +1819,13 @@ async function actaPdf(record) {
     y += 1.2;
   };
   line("Sorteo realizado el " + labelDate(record), 11, "bold");
-  line(record.capacity + " plazas · " + record.count + " solicitudes recibidas (" + eligiblePairs + " de pareja)");
-  line(list.length + " solicitudes admitidas (" + used(list) + " personas) · " + wait.length + " en lista de espera" +
+  line(record.capacity + " plazas · " + record.count + " inscripciones recibidas" + (eligiblePairs ? " (" + eligiblePairs + " de pareja)" : ""));
+  line(list.length + " inscripciones admitidas" + (eligiblePairs ? " (" + used(list) + " personas)" : "") + " · " + wait.length + " en lista de espera" +
     (sanc.length ? " · " + sanc.length + " sancionadas sin participar" : ""));
   if (record.attempt > 1) line("Repetición del sorteo (intento n.º " + record.attempt + "). Motivo: " + (record.reason || "no indicado") + ".", 10, "bold", [146, 64, 14]);
   if (record.supersededBy) line("ATENCIÓN: este resultado fue sustituido por un sorteo posterior.", 10, "bold", [153, 27, 27]);
   y += 1;
-  line("¿Cómo comprobarlo? Escanea el código QR con la cámara del móvil. La web repite el sorteo con los mismos datos y te dice si el resultado coincide con esta hoja (mismo código " + code + "). También puedes buscar tu número de solicitud.", 9, "normal", grey);
+  line("¿Cómo comprobarlo? Escanea el código QR con la cámara del móvil. La web repite el sorteo con los mismos datos y te dice si el resultado coincide con esta hoja (mismo código " + code + "). También puedes buscar tu número de inscripción.", 9, "normal", grey);
   y = Math.max(y, qrY + qrSize + 14);
   width = CW;
 
@@ -1855,9 +1871,9 @@ async function actaPdf(record) {
     });
     y += ch + 3;
   };
-  grid("SOLICITUDES ADMITIDAS (" + list.length + "), ORDENADAS POR NÚMERO", [...list].sort((a, b) => a.id - b.id), false);
+  grid("INSCRIPCIONES ADMITIDAS (" + list.length + "), ORDENADAS POR NÚMERO", [...list].sort((a, b) => a.id - b.id), false);
   grid("LISTA DE ESPERA, POR ORDEN DE LLAMADA (" + wait.length + ")", wait, true);
-  if (wait.length) line("Si una solicitud admitida renuncia, la plaza pasa a la primera de la lista de espera que quepa (una pareja necesita 2 plazas libres).", 9, "normal", grey);
+  if (wait.length) line("Si una inscripción admitida renuncia, la plaza pasa a la primera de la lista de espera que quepa (una pareja necesita 2 plazas libres).", 9, "normal", grey);
   if (sanc.length) {
     section("SANCIONADAS (NO PARTICIPAN)");
     y += 1.5;
@@ -1917,7 +1933,7 @@ function showPresentationWinner() {
   clearInterval(presentationTimer);
   const content = $("presentation-content");
   const item = winners[presentationIndex];
-  $("presentation-label").textContent = item.size === 2 ? "Pareja admitida (2 personas)" : "Solicitud admitida";
+  $("presentation-label").textContent = item.size === 2 ? "Pareja admitida (2 personas)" : "Inscripción admitida";
   $("presentation-counter").textContent = (presentationIndex + 1) + " / " + winners.length;
   $("present-prev").disabled = presentationIndex === 0;
   $("present-next").textContent = presentationIndex >= winners.length - 1 ? "Cerrar" : "Siguiente →";
@@ -1962,7 +1978,7 @@ function closePresentation() {
 }
 
 $("present").onclick = () => {
-  if (!winners.length) { $("status").textContent = "No hay solicitudes admitidas que mostrar."; return; }
+  if (!winners.length) { $("status").textContent = "No hay inscripciones admitidas que mostrar."; return; }
   presentationReturn = document.activeElement;
   presentationIndex = 0;
   const overlay = $("presentation-overlay");
@@ -2331,15 +2347,15 @@ async function previewVideo() {
       ctx.fillRect(0, 0, 960, 540);
       ctx.fillStyle = "#fff";
       ctx.font = "bold 42px system-ui";
-      ctx.fillText(page < 0 ? recordTitle(record) : "Solicitudes admitidas", 40, 78, 880);
+      ctx.fillText(page < 0 ? recordTitle(record) : "Inscripciones admitidas", 40, 78, 880);
       ctx.font = "23px system-ui";
       ctx.fillText(labelDate(record) + " · " + used(list) + "/" + record.capacity + " plazas", 40, 120, 880);
       if (page < 0) {
-        ctx.fillText(list.length + " solicitudes admitidas", 40, 265);
+        ctx.fillText(list.length + " inscripciones admitidas", 40, 265);
         if (record.resultHash) ctx.fillText("Huella del resultado: " + record.resultHash.slice(0, 16) + "…", 40, 310, 880);
       } else {
         ctx.fillText("Página " + (page + 1) + "/" + pages, 40, 492);
-        if (!list.length) ctx.fillText("Ninguna solicitud obtuvo plaza.", 40, 245);
+        if (!list.length) ctx.fillText("Ninguna inscripción obtuvo plaza.", 40, 245);
         list.slice(page * 18, (page + 1) * 18).forEach((item, i) => {
           ctx.fillText("#" + item.id + " · " + people(item.size), 40 + Math.floor(i / 6) * 300, 185 + (i % 6) * 45, 276);
         });
@@ -2568,7 +2584,7 @@ $("sim-run").onclick = () => {
       const p = document.createElement("p");
       p.textContent = best
         ? "α recomendado: " + best.alpha + " (ratio = " + fmt(best.ratio) + ", ratioPers = " + fmt(best.ratioPers) + ")"
-        : "No se puede recomendar α: hacen falta solicitudes individuales y parejas a la vez.";
+        : "No se puede recomendar α: hacen falta inscripciones individuales y parejas a la vez.";
       $("sim-summary").replaceChildren(p);
       $("sim-progress").textContent = "Listo en " + Math.round(performance.now() - t0) + " ms.";
       $("sim-run").disabled = $("sim-matrix").disabled = false;
@@ -2605,7 +2621,7 @@ $("sim-matrix").onclick = () => {
   function procesarSiguienteEscenario() {
     if (escenarioIdx >= totalEscenarios) {
       $("sim-progress").textContent = "Matriz completa en " + Math.round(performance.now() - t0) + " ms.";
-      let text = "α recomendado (100 solicitudes) por plazas y número de parejas:\n";
+      let text = "α recomendado (100 inscripciones) por plazas y número de parejas:\n";
       for (const cap of capacities) {
         text += cap + " plazas: " + Object.entries(tablaFinal[cap]).map(([p, a]) => p + " parejas → " + a).join(", ") + "\n";
       }
